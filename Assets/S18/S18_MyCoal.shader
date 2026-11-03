@@ -31,7 +31,7 @@ Shader "CG/S18_MyCoal"
             float4 frag(float2 uv : TEXCOORD0) : SV_Target
             {
                 float3 crack = tex2D(_EmissionMap, uv).rgb;              // S17처럼 텍스처 읽기
-                return float4(_BaseColor.rgb + _EmissionColor.rgb, 1);   // 고칠 줄
+                return float4(_BaseColor.rgb + _EmissionColor.rgb * crack, 1);   // crack을 곱해 균열에만 빛이 남음
             }
 
             ENDHLSL
