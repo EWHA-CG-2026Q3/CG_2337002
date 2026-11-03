@@ -34,7 +34,7 @@ public class Mid_Constellation : MonoBehaviour
 
     void OnRenderObject()
     {
-        Camera cam = Camera.current;
+        Camera cam = Camera.current != null ? Camera.current : Camera.main;
         if (glMaterial == null || stars == null || cam == null) return;
 
         glMaterial.SetPass(0);
