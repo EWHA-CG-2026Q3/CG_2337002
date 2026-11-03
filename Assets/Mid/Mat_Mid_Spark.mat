@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: Mat_Mid_Spark
-  m_Shader: {fileID: 4800000, guid: 2402f95c73614343ab9cac7ad0dad465, type: 3}
+  m_Shader: {fileID: 4800000, guid: 8db621ea758c47aca9fbf76c574664ef, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -24,7 +24,9 @@ Material:
     serializedVersion: 3
     m_TexEnvs: []
     m_Ints: []
-    m_Floats: []
+    m_Floats:
+    - _PulseAmount: 0
+    - _PulseSpeed: 1.5
     m_Colors:
     - _BaseColor: {r: 0, g: 0, b: 0, a: 1}
     - _EmissionColor: {r: 4, g: 1.5, b: 0.3, a: 1}
