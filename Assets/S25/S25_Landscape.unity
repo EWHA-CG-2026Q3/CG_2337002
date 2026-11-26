@@ -9634,15 +9634,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 356fb90a989526442981038c6551d3b1, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.37549174
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 356fb90a989526442981038c6551d3b1, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 1.2
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 356fb90a989526442981038c6551d3b1, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 3.1125646
+      value: -7
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 356fb90a989526442981038c6551d3b1, type: 3}
       propertyPath: m_LocalRotation.w
