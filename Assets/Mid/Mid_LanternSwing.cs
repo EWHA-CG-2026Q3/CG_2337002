@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // 천장 고리 h를 기준으로 흔들고, 등롱 자신은 세로축으로 돎
-// M = T(h) · Rz · Rx · T(-h) · Ry
+// M = T(h) · Rz · Rx · T(-h) · Ry  (Matrix4x4의 각 성분을 직접 채워 곱함)
 [ExecuteAlways]
 [RequireComponent(typeof(Mid_LanternMesh))]
 public class Mid_LanternSwing : MonoBehaviour
@@ -25,82 +25,64 @@ public class Mid_LanternSwing : MonoBehaviour
         float t = Time.time * swingSpeed + phase;
         Vector3 h = lantern.Hook;
 
-        float[,] M = Translate(h);
-        M = Multiply(M, RotateZ(swingAngle * Mathf.Sin(t)));
-        M = Multiply(M, RotateX(swingAngle * 0.5f * Mathf.Sin(t * 0.7f)));
-        M = Multiply(M, Translate(-h));
-        M = Multiply(M, RotateY(spinSpeed * Time.time));
+        Matrix4x4 M = Translate(h)
+                    * RotateZ(swingAngle * Mathf.Sin(t))
+                    * RotateX(swingAngle * 0.5f * Mathf.Sin(t * 0.7f))
+                    * Translate(-h)
+                    * RotateY(spinSpeed * Time.time);
 
         Vector3[] baseVertices = lantern.BaseVertices;
         Vector3[] verts = new Vector3[baseVertices.Length];
         for (int i = 0; i < baseVertices.Length; i++)
-            verts[i] = MultiplyPoint(M, baseVertices[i]);
+            verts[i] = M.MultiplyPoint3x4(baseVertices[i]);
         lantern.SetVertices(verts);
     }
 
-    float[,] Translate(Vector3 v)
+    static Matrix4x4 Rows(Vector4 r0, Vector4 r1, Vector4 r2, Vector4 r3)
     {
-        return new float[,] {
-            { 1f, 0f, 0f, v.x },
-            { 0f, 1f, 0f, v.y },
-            { 0f, 0f, 1f, v.z },
-            { 0f, 0f, 0f, 1f }
-        };
+        Matrix4x4 m = new Matrix4x4();
+        m.SetRow(0, r0);
+        m.SetRow(1, r1);
+        m.SetRow(2, r2);
+        m.SetRow(3, r3);
+        return m;
     }
 
-    float[,] RotateX(float degrees)
+    static Matrix4x4 Translate(Vector3 v)
+    {
+        return Rows(new Vector4(1f, 0f, 0f, v.x),
+                    new Vector4(0f, 1f, 0f, v.y),
+                    new Vector4(0f, 0f, 1f, v.z),
+                    new Vector4(0f, 0f, 0f, 1f));
+    }
+
+    static Matrix4x4 RotateX(float degrees)
     {
         float c = Mathf.Cos(degrees * Mathf.Deg2Rad);
         float s = Mathf.Sin(degrees * Mathf.Deg2Rad);
-        return new float[,] {
-            { 1f, 0f, 0f, 0f },
-            { 0f, c,  -s, 0f },
-            { 0f, s,  c,  0f },
-            { 0f, 0f, 0f, 1f }
-        };
+        return Rows(new Vector4(1f, 0f, 0f, 0f),
+                    new Vector4(0f, c, -s, 0f),
+                    new Vector4(0f, s, c, 0f),
+                    new Vector4(0f, 0f, 0f, 1f));
     }
 
-    float[,] RotateY(float degrees)
+    static Matrix4x4 RotateY(float degrees)
     {
         float c = Mathf.Cos(degrees * Mathf.Deg2Rad);
         float s = Mathf.Sin(degrees * Mathf.Deg2Rad);
-        return new float[,] {
-            { c,  0f, s,  0f },
-            { 0f, 1f, 0f, 0f },
-            { -s, 0f, c,  0f },
-            { 0f, 0f, 0f, 1f }
-        };
+        return Rows(new Vector4(c, 0f, s, 0f),
+                    new Vector4(0f, 1f, 0f, 0f),
+                    new Vector4(-s, 0f, c, 0f),
+                    new Vector4(0f, 0f, 0f, 1f));
     }
 
-    float[,] RotateZ(float degrees)
+    static Matrix4x4 RotateZ(float degrees)
     {
         float c = Mathf.Cos(degrees * Mathf.Deg2Rad);
         float s = Mathf.Sin(degrees * Mathf.Deg2Rad);
-        return new float[,] {
-            { c,  -s, 0f, 0f },
-            { s,  c,  0f, 0f },
-            { 0f, 0f, 1f, 0f },
-            { 0f, 0f, 0f, 1f }
-        };
-    }
-
-    float[,] Multiply(float[,] A, float[,] B)
-    {
-        float[,] C = new float[4, 4];
-        for (int row = 0; row < 4; row++)
-            for (int col = 0; col < 4; col++)
-                for (int k = 0; k < 4; k++)
-                    C[row, col] += A[row, k] * B[k, col];
-        return C;
-    }
-
-    Vector3 MultiplyPoint(float[,] M, Vector3 v)
-    {
-        float[] input = { v.x, v.y, v.z, 1f };
-        float[] result = new float[4];
-        for (int row = 0; row < 4; row++)
-            for (int col = 0; col < 4; col++)
-                result[row] += M[row, col] * input[col];
-        return new Vector3(result[0], result[1], result[2]);
+        return Rows(new Vector4(c, -s, 0f, 0f),
+                    new Vector4(s, c, 0f, 0f),
+                    new Vector4(0f, 0f, 1f, 0f),
+                    new Vector4(0f, 0f, 0f, 1f));
     }
 }
