@@ -19,7 +19,7 @@ public class Final_CushionMesh : MonoBehaviour
     readonly List<int> triangles = new List<int>();
     bool dirty = true;
 
-    void OnEnable() => dirty = true;
+    void OnEnable() => BuildMesh();
     void OnValidate() => dirty = true;
 
     void Update()

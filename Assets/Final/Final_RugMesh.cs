@@ -8,16 +8,16 @@ using UnityEngine;
 [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
 public class Final_RugMesh : MonoBehaviour
 {
-    [SerializeField] float length = 2.4f;
-    [SerializeField] float width = 1.7f;
+    [SerializeField] float length = 2.9f;
+    [SerializeField] float width = 2.3f;
     [SerializeField] float thickness = 0.012f;
     [SerializeField, Range(0, 120)] int fringeCount = 44;
     [SerializeField] float fringeLength = 0.07f;
     [SerializeField, Range(128, 1024)] int textureSize = 512;
-    [SerializeField] Color fieldColor = new Color(0.72f, 0.45f, 0.2f);
-    [SerializeField] Color bandColor = new Color(0.55f, 0.12f, 0.1f);
-    [SerializeField] Color borderColor = new Color(0.12f, 0.16f, 0.35f);
-    [SerializeField] Color lineColor = new Color(0.93f, 0.86f, 0.68f);
+    [SerializeField] Color fieldColor = new Color(0.6f, 0.49f, 0.37f);
+    [SerializeField] Color bandColor = new Color(0.46f, 0.26f, 0.22f);
+    [SerializeField] Color borderColor = new Color(0.26f, 0.28f, 0.34f);
+    [SerializeField] Color lineColor = new Color(0.78f, 0.72f, 0.6f);
 
     readonly List<Vector3> vertices = new List<Vector3>();
     readonly List<Vector2> uvs = new List<Vector2>();
@@ -141,29 +141,29 @@ public class Final_RugMesh : MonoBehaviour
             float along = (Mathf.Abs(x - length * 0.5f) > length * 0.5f - 0.2f) ? z : x;
             float s = Mathf.Repeat(along, 0.11f) / 0.11f - 0.5f;
             float t = (d - 0.09f) / 0.11f - 0.5f;
-            c = Mathf.Abs(s) + Mathf.Abs(t) < 0.28f ? lineColor : bandColor;
-            if (Mathf.Abs(Mathf.Abs(s) + Mathf.Abs(t) - 0.36f) < 0.04f) c = borderColor;
+            c = Mathf.Abs(s) + Mathf.Abs(t) < 0.28f ? Color.Lerp(bandColor, lineColor, 0.55f) : bandColor;
+            if (Mathf.Abs(Mathf.Abs(s) + Mathf.Abs(t) - 0.36f) < 0.04f) c = Color.Lerp(bandColor, borderColor, 0.5f);
         }
         else
         {
             float fx = x - length * 0.5f, fz = z - width * 0.5f;
             float lattice = Mathf.Min(Mathf.Abs(Mathf.Repeat(fx + fz, 0.16f) - 0.08f), Mathf.Abs(Mathf.Repeat(fx - fz, 0.16f) - 0.08f));
-            c = lattice < 0.006f ? Color.Lerp(fieldColor, bandColor, 0.45f) : fieldColor;
+            c = lattice < 0.006f ? Color.Lerp(fieldColor, bandColor, 0.25f) : fieldColor;
 
             float medal = Mathf.Abs(fx) / (length * 0.22f) + Mathf.Abs(fz) / (width * 0.26f);
             if (medal < 1f)
             {
-                c = medal < 0.55f ? borderColor : bandColor;
+                c = medal < 0.55f ? Color.Lerp(borderColor, fieldColor, 0.25f) : Color.Lerp(bandColor, fieldColor, 0.2f);
                 if (Mathf.Abs(medal - 0.55f) < 0.03f || Mathf.Abs(medal - 0.97f) < 0.025f) c = lineColor;
-                if (medal < 0.18f) c = lineColor;
+                if (medal < 0.18f) c = Color.Lerp(lineColor, fieldColor, 0.4f);
             }
             float cx = length * 0.5f - 0.2f - Mathf.Abs(fx), cz = width * 0.5f - 0.2f - Mathf.Abs(fz);
             float corner = cx / 0.3f + cz / 0.3f;
-            if (corner < 1f) c = Mathf.Abs(corner - 0.85f) < 0.07f ? lineColor : bandColor;
+            if (corner < 1f) c = Mathf.Abs(corner - 0.85f) < 0.07f ? lineColor : Color.Lerp(bandColor, fieldColor, 0.2f);
         }
 
-        float weave = ((px + py) & 1) == 0 ? 1.04f : 0.95f;
-        float grain = 0.93f + 0.07f * Mathf.PerlinNoise(px * 0.35f, py * 0.08f);
+        float weave = ((px + py) & 1) == 0 ? 1.02f : 0.97f;
+        float grain = 0.95f + 0.05f * Mathf.PerlinNoise(px * 0.35f, py * 0.08f);
         return c * (weave * grain);
     }
 }

@@ -61,7 +61,7 @@ public class Final_TeawareMesh : MonoBehaviour
         new Vector2(0.735f, 0.705f), new Vector2(0.72f, 0.705f), new Vector2(0f, 0.705f),
     };
 
-    void OnEnable() => dirty = true;
+    void OnEnable() => BuildMesh();
     void OnValidate() => dirty = true;
 
     void Update()

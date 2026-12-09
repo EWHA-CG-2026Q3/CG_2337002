@@ -29,7 +29,7 @@ public class Final_BucketMesh : MonoBehaviour
 
     public Vector3 Hook => new Vector3(0f, height + handleHeight, 0f);
 
-    void OnEnable() => dirty = true;
+    void OnEnable() => BuildMesh();
     void OnValidate() => dirty = true;
 
     void Update()
