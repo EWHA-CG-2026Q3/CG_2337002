@@ -3,12 +3,13 @@ using UnityEngine;
 
 // 정자 소품: 옆선을 축 둘레로 돌린 회전체에 관(tube)을 붙여 만듦
 // 주전자 = 몸통·뚜껑 회전체 + 곡선 부리 + 손잡이, 찻잔 = 두께 있는 회전체, 소반 = 전 달린 상판 + 휜 다리 4개, 매병 = 어깨가 넓은 병
+// 원탁 = 둥근 모서리 상판과 운각(띠) 회전체 + 휜 다리 4개 + 다리를 잇는 고리
 // 옆선에 같은 점을 두 번 넣으면 그 자리 모서리가 각지게 보임
 [ExecuteAlways]
 [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
 public class Final_TeawareMesh : MonoBehaviour
 {
-    enum Kind { Teapot, Cup, Soban, Maebyeong }
+    enum Kind { Teapot, Cup, Soban, Maebyeong, Table }
 
     [SerializeField] Kind kind = Kind.Teapot;
     [SerializeField, Range(8, 48)] int segments = 28;
@@ -52,6 +53,14 @@ public class Final_TeawareMesh : MonoBehaviour
         new Vector2(0.03f, 0.375f), new Vector2(0.03f, 0.375f), new Vector2(0.027f, 0.355f), new Vector2(0f, 0.35f),
     };
 
+    static readonly Vector2[] TableTopProfile =
+    {
+        new Vector2(0f, 0.655f), new Vector2(0.6f, 0.655f), new Vector2(0.6f, 0.655f), new Vector2(0.6f, 0.58f), new Vector2(0.6f, 0.58f),
+        new Vector2(0.64f, 0.58f), new Vector2(0.64f, 0.58f), new Vector2(0.64f, 0.655f), new Vector2(0.64f, 0.655f),
+        new Vector2(0.73f, 0.655f), new Vector2(0.745f, 0.664f), new Vector2(0.752f, 0.68f), new Vector2(0.748f, 0.695f),
+        new Vector2(0.735f, 0.705f), new Vector2(0.72f, 0.705f), new Vector2(0f, 0.705f),
+    };
+
     void OnEnable() => dirty = true;
     void OnValidate() => dirty = true;
 
@@ -90,6 +99,24 @@ public class Final_TeawareMesh : MonoBehaviour
                 break;
             case Kind.Maebyeong:
                 Lathe(MaebyeongProfile);
+                break;
+            case Kind.Table:
+                Lathe(TableTopProfile);
+                for (int k = 0; k < 4; k++)
+                {
+                    float a = (45f + 90f * k) * Mathf.Deg2Rad;
+                    Vector3 r = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                    Vector3 side = new Vector3(-r.z, 0f, r.x);
+                    Tube(Bezier(r * 0.6f + Vector3.up * 0.62f, r * 0.72f + Vector3.up * 0.42f, r * 0.52f + Vector3.up * 0.16f, r * 0.64f),
+                         0.034f, 0.026f, side);
+                }
+                List<Vector3> ring = new List<Vector3>();
+                for (int k = 0; k <= 48; k++)
+                {
+                    float a = 2f * Mathf.PI * k / 48;
+                    ring.Add(new Vector3(Mathf.Cos(a) * 0.58f, 0.14f, Mathf.Sin(a) * 0.58f));
+                }
+                Tube(ring, 0.016f, 0.016f, Vector3.up);
                 break;
         }
 
