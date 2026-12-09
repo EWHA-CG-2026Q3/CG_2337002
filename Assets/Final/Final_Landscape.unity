@@ -48173,7 +48173,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FinalLabel
   label: "[\uAE30\uB9D0] \uC2EC\uD654 \uBC18\uC0AC: \uC5F0\uBABB Reflection Probe"
-  offset: {x: 0, y: 0.9, z: 0}
+  offset: {x: 0, y: 1.1, z: 0}
 --- !u!1 &397401776
 GameObject:
   m_ObjectHideFlags: 0
@@ -52188,7 +52188,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FinalLabel
   label: "[\uAE30\uB9D0] \u2464 \uC870\uBA85 2: \uC5F0\uBABB \uBB3C (\uBB3C\uACB0
     \uB178\uBA40 + \uD504\uB808\uB12C \uBC18\uC0AC)"
-  offset: {x: 0, y: 1.4, z: 0}
+  offset: {x: 0, y: 1.3, z: 0}
 --- !u!43 &1136783147
 Mesh:
   m_ObjectHideFlags: 0
@@ -52439,7 +52439,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FinalLabel
   label: "[\uAE30\uB9D0] \u2464 \uC870\uBA85 3: \uC5F0\uC78E\xB7\uC5F0\uAF43 (\uB2E8\uACC4
     \uC218\uB97C \uACC4\uC0B0\uD558\uB294 \uD22C\uD1A4 \uD230)"
-  offset: {x: 0, y: 0.7, z: 0}
+  offset: {x: 0, y: 0.75, z: 0}
 --- !u!1 &1202816422
 GameObject:
   m_ObjectHideFlags: 0
@@ -54186,41 +54186,41 @@ MonoBehaviour:
           z: -0.017578097
           w: 0.7403217
     - Position:
-        x: 1.8
-        y: 2.4
-        z: -1.6
+        x: 1
+        y: 2.55
+        z: -2.2
       TangentIn:
-        x: -0
-        y: -0
-        z: -1.0308625
-      TangentOut:
-        x: 0
+        x: -0.6
         y: 0
-        z: 1.2987587
+        z: 0.6
+      TangentOut:
+        x: 0.9
+        y: 0
+        z: -0.5
       Rotation:
         value:
-          x: 0.0070697195
-          y: 0.9759239
-          z: -0.030947074
-          w: 0.21578908
+          x: 0
+          y: 0
+          z: 0
+          w: 1
     - Position:
-        x: 3.6
-        y: 2
+        x: 4.2
+        y: 2.3
         z: -5.6
       TangentIn:
-        x: -0
+        x: -0.980581
         y: -0
-        z: -0.9931988
+        z: 0.196116
       TangentOut:
-        x: 0
+        x: 0.980581
         y: 0
-        z: 1.0527687
+        z: -0.196116
       Rotation:
         value:
-          x: -0.02066961
-          y: 0.80320984
-          z: -0.029598055
-          w: 0.5946012
+          x: 0
+          y: 0
+          z: 0
+          w: 1
     - Position:
         x: 7.8
         y: 2.3
@@ -54240,9 +54240,9 @@ MonoBehaviour:
           z: 0.012285129
           w: 0.9629577
     - Position:
-        x: 8.2
-        y: 1.9
-        z: 2.4
+        x: 9.2
+        y: 1.8
+        z: 0.9
       TangentIn:
         x: -0
         y: -0
@@ -61805,6 +61805,7 @@ MonoBehaviour:
   - {fileID: 1592811543}
   - {fileID: 935555585}
   - {fileID: 1045544902}
+  - {fileID: 291101221}
   - {fileID: 367869711}
   - {fileID: 397401777}
   - {fileID: 1126735}
@@ -61815,9 +61816,10 @@ MonoBehaviour:
   - 0.15
   - 0.24
   - 0.33
-  - 0.42
-  - 0.5
-  - 0.57
+  - 0.41
+  - 0.45
+  - 0.49
+  - 0.53
   - 0.65
   - 0.73
   - 0.81
@@ -62005,7 +62007,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FinalLabel
   label: "[\uC911\uAC04] \u2460 \uBC18\uBCF5\uBB38 \uBA54\uC2DC: \uB4F1\uB871 (\uC606\uC120\uC744
     \uC6D0 \uB458\uB808\uB85C \uB3CC\uB9B0 \uD68C\uC804\uCCB4)"
-  offset: {x: 0, y: 1.2, z: 0}
+  offset: {x: 0, y: 1.45, z: 0}
 --- !u!1 &4000000011
 GameObject:
   m_ObjectHideFlags: 0
@@ -62144,7 +62146,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FinalLabel
   label: "[\uC911\uAC04] \u2463 \uBCC0\uD658: \uB4F1\uB871 \uD754\uB4E4\uB9BC (4\xD74
     \uD589\uB82C T\xB7Rz\xB7Rx\xB7T\u207B\xB9\xB7Ry)"
-  offset: {x: 0, y: 1.2, z: 0}
+  offset: {x: 0, y: 1.0, z: 0}
 --- !u!1 &4000000021
 GameObject:
   m_ObjectHideFlags: 0
@@ -69107,7 +69109,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FinalLabel
   label: "[기말] 심화 VFX: 연못 물안개 (VFX Graph, 속도·회전 블록 새로 구성)"
-  offset: {x: 0, y: 1.6, z: 0}
+  offset: {x: 0, y: 1.8, z: 0}
 --- !u!1 &7810000001
 GameObject:
   m_ObjectHideFlags: 0
