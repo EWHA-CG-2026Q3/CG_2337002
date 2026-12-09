@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // 카펫: 두께 있는 판(윗면·옆면) + 짧은 두 변의 술(앞뒤 양면 띠) / 문양 텍스처는 픽셀마다 계산해 만듦
-// 문양 = 남색 바깥 테두리 + 마름모가 반복되는 붉은 띠 + 황토 바탕의 마름모 격자 + 가운데 큰 마름모 메달리온과 네 귀퉁이 장식 + 씨실·날실 결
+// 문양 = 조각보: 바탕을 해시값으로 반복해서 나눈 천 조각들 + 솔기, 일부 조각에 마름모 장식 + 바느질 점선 테두리 + 씨실·날실 결
 // 서브메시 0: 카펫(만든 텍스처를 MaterialPropertyBlock으로 넣음), 1: 술
 [ExecuteAlways]
 [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
@@ -18,12 +18,14 @@ public class Final_RugMesh : MonoBehaviour
     [SerializeField] Color bandColor = new Color(0.46f, 0.26f, 0.22f);
     [SerializeField] Color borderColor = new Color(0.26f, 0.28f, 0.34f);
     [SerializeField] Color lineColor = new Color(0.78f, 0.72f, 0.6f);
+    [SerializeField] Color accentColor = new Color(0.47f, 0.52f, 0.42f);
 
     readonly List<Vector3> vertices = new List<Vector3>();
     readonly List<Vector2> uvs = new List<Vector2>();
     readonly List<int> rug = new List<int>();
     readonly List<int> fringe = new List<int>();
     Texture2D texture;
+    Color[] palette;
     bool dirty = true;
 
     void OnEnable() => Build();
@@ -113,6 +115,12 @@ public class Final_RugMesh : MonoBehaviour
         {
             texture = new Texture2D(w, h, TextureFormat.RGBA32, true) { name = "RugPattern", wrapMode = TextureWrapMode.Clamp };
         }
+        palette = new[]
+        {
+            fieldColor, bandColor, accentColor,
+            Color.Lerp(fieldColor, lineColor, 0.55f), Color.Lerp(borderColor, lineColor, 0.3f),
+            Color.Lerp(bandColor, lineColor, 0.45f), Color.Lerp(accentColor, lineColor, 0.4f)
+        };
         Color[] pixels = new Color[w * h];
         for (int py = 0; py < h; py++)
             for (int px = 0; px < w; px++)
@@ -131,39 +139,61 @@ public class Final_RugMesh : MonoBehaviour
     {
         float d = Mathf.Min(Mathf.Min(x, length - x), Mathf.Min(z, width - z));
         Color c;
-        if (d < 0.09f)
+        if (d < 0.1f)
         {
             c = borderColor;
-            if (Mathf.Abs(d - 0.065f) < 0.008f) c = lineColor;
+            float along = (Mathf.Abs(x - length * 0.5f) > length * 0.5f - d - 0.001f) ? z : x;
+            if (Mathf.Abs(d - 0.05f) < 0.005f && Mathf.Repeat(along, 0.04f) < 0.024f) c = Color.Lerp(borderColor, lineColor, 0.6f);
         }
-        else if (d < 0.2f)
-        {
-            float along = (Mathf.Abs(x - length * 0.5f) > length * 0.5f - 0.2f) ? z : x;
-            float s = Mathf.Repeat(along, 0.11f) / 0.11f - 0.5f;
-            float t = (d - 0.09f) / 0.11f - 0.5f;
-            c = Mathf.Abs(s) + Mathf.Abs(t) < 0.28f ? Color.Lerp(bandColor, lineColor, 0.55f) : bandColor;
-            if (Mathf.Abs(Mathf.Abs(s) + Mathf.Abs(t) - 0.36f) < 0.04f) c = Color.Lerp(bandColor, borderColor, 0.5f);
-        }
-        else
-        {
-            float fx = x - length * 0.5f, fz = z - width * 0.5f;
-            float lattice = Mathf.Min(Mathf.Abs(Mathf.Repeat(fx + fz, 0.16f) - 0.08f), Mathf.Abs(Mathf.Repeat(fx - fz, 0.16f) - 0.08f));
-            c = lattice < 0.006f ? Color.Lerp(fieldColor, bandColor, 0.25f) : fieldColor;
-
-            float medal = Mathf.Abs(fx) / (length * 0.22f) + Mathf.Abs(fz) / (width * 0.26f);
-            if (medal < 1f)
-            {
-                c = medal < 0.55f ? Color.Lerp(borderColor, fieldColor, 0.25f) : Color.Lerp(bandColor, fieldColor, 0.2f);
-                if (Mathf.Abs(medal - 0.55f) < 0.03f || Mathf.Abs(medal - 0.97f) < 0.025f) c = lineColor;
-                if (medal < 0.18f) c = Color.Lerp(lineColor, fieldColor, 0.4f);
-            }
-            float cx = length * 0.5f - 0.2f - Mathf.Abs(fx), cz = width * 0.5f - 0.2f - Mathf.Abs(fz);
-            float corner = cx / 0.3f + cz / 0.3f;
-            if (corner < 1f) c = Mathf.Abs(corner - 0.85f) < 0.07f ? lineColor : Color.Lerp(bandColor, fieldColor, 0.2f);
-        }
+        else if (d < 0.12f) c = Color.Lerp(fieldColor, lineColor, 0.4f);
+        else c = Patchwork(x, z);
 
         float weave = ((px + py) & 1) == 0 ? 1.02f : 0.97f;
         float grain = 0.95f + 0.05f * Mathf.PerlinNoise(px * 0.35f, py * 0.08f);
         return c * (weave * grain);
+    }
+
+    Color Patchwork(float x, float z)
+    {
+        float x0 = 0.12f, z0 = 0.12f, x1 = length - 0.12f, z1 = width - 0.12f;
+        uint id = 1;
+        for (int depth = 0; depth < 7; depth++)
+        {
+            float w = x1 - x0, h = z1 - z0;
+            if (Mathf.Max(w, h) < 0.3f) break;
+            float f = 0.3f + 0.4f * Hash(id);
+            if (w >= h)
+            {
+                float s = x0 + w * f;
+                if (x < s) { x1 = s; id = id * 2; } else { x0 = s; id = id * 2 + 1; }
+            }
+            else
+            {
+                float s = z0 + h * f;
+                if (z < s) { z1 = s; id = id * 2; } else { z0 = s; id = id * 2 + 1; }
+            }
+        }
+
+        float edge = Mathf.Min(Mathf.Min(x - x0, x1 - x), Mathf.Min(z - z0, z1 - z));
+        if (edge < 0.006f) return Color.Lerp(lineColor, borderColor, 0.25f);
+
+        Color c = palette[(int)(Hash(id * 7u + 3u) * palette.Length) % palette.Length];
+        if (edge < 0.02f) c *= 0.93f;
+
+        if (Hash(id * 13u + 5u) > 0.6f)
+        {
+            float r = Mathf.Min(x1 - x0, z1 - z0) * 0.28f;
+            float m = (Mathf.Abs(x - (x0 + x1) * 0.5f) + Mathf.Abs(z - (z0 + z1) * 0.5f)) / r;
+            if (m < 1f) c = Color.Lerp(c, lineColor, m < 0.45f ? 0.3f : 0.18f);
+            if (Mathf.Abs(m - 1f) < 0.04f) c = Color.Lerp(c, borderColor, 0.25f);
+        }
+        return c;
+    }
+
+    static float Hash(uint n)
+    {
+        n = (n << 13) ^ n;
+        n = n * (n * n * 15731u + 789221u) + 1376312589u;
+        return (n & 0x7fffffffu) / 2147483647f;
     }
 }

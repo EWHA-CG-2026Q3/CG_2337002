@@ -62944,7 +62944,7 @@ MonoBehaviour:
   starSize: 0.07
   extraStars: 40
   starColor: {r: 1, g: 0.95, b: 0.8, a: 1}
-  lineColor: {r: 0.35, g: 0.45, b: 0.7, a: 1}
+  lineColor: {r: 0.1, g: 0.14, b: 0.28, a: 1}
 --- !u!114 &5000000014
 MonoBehaviour:
   m_ObjectHideFlags: 0
