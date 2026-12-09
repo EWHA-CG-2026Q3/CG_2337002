@@ -96,9 +96,10 @@ Shader "CG/Final_StoneLit"
 
                 // 달빛: Half Lambert로 등진 쪽도 0이 되지 않고 부드럽게 어두워짐
                 Light moon = GetMainLight(TransformWorldToShadowCoord(input.positionWS));
-                float wrap = pow(dot(N, moon.direction) * 0.5 + 0.5, _WrapPower);
-                float3 H = normalize(moon.direction + V);
-                float spec = pow(max(0, dot(N, H)), _Shininess);
+                float NdotM = dot(N, moon.direction);
+                float wrap = pow(saturate(NdotM * 0.5 + 0.5), _WrapPower);
+                float3 H = SafeNormalize(moon.direction + V);
+                float spec = pow(saturate(dot(N, H)), _Shininess) * saturate(NdotM * 8);
                 float3 moonLight = moon.color * moon.shadowAttenuation;
                 float3 color = albedo * wrap * moonLight + _SpecularColor.rgb * spec * moonLight;
 
@@ -110,9 +111,10 @@ Shader "CG/Final_StoneLit"
                 LIGHT_LOOP_BEGIN(lightCount)
                     Light lamp = GetAdditionalLight(lightIndex, input.positionWS);
                     float3 lampLight = lamp.color * lamp.distanceAttenuation * _LanternBoost;
-                    float3 Hl = normalize(lamp.direction + V);
-                    color += albedo * max(0, dot(N, lamp.direction)) * lampLight
-                           + _SpecularColor.rgb * pow(max(0, dot(N, Hl)), _Shininess) * lampLight;
+                    float NdotL = dot(N, lamp.direction);
+                    float3 Hl = SafeNormalize(lamp.direction + V);
+                    color += albedo * saturate(NdotL) * lampLight
+                           + _SpecularColor.rgb * pow(saturate(dot(N, Hl)), _Shininess) * saturate(NdotL * 8) * lampLight;
                 LIGHT_LOOP_END
 
                 color += albedo * SampleSH(N) * _Ambient;
