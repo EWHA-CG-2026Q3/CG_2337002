@@ -37,7 +37,7 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _Ambient: 1
+    - _Ambient: 1.2
     - _BumpScale: 0.8
     - _LanternBoost: 1.5
     - _OcclusionStrength: 1
