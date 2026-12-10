@@ -12,6 +12,7 @@ Shader "CG/Final_GrassWind"
         _Translucency ("Translucency", Range(0, 1)) = 0.4
         _Ambient ("Ambient", Range(0, 2)) = 1
         _LanternBoost ("Lantern Light Boost", Range(0, 4)) = 1.5
+        _EdgeDim ("Edge Dim", Range(0, 1)) = 0.45
     }
     SubShader
     {
@@ -42,6 +43,7 @@ Shader "CG/Final_GrassWind"
             float _Translucency;
             float _Ambient;
             float _LanternBoost;
+            float _EdgeDim;
             CBUFFER_END
 
             struct Attributes
@@ -79,7 +81,7 @@ Shader "CG/Final_GrassWind"
                 output.positionCS = TransformWorldToHClip(positionWS);
                 output.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 float3 tip = lerp(_TipColor.rgb, _DryColor.rgb, input.blade.x);
-                output.albedo = lerp(_BaseColor.rgb, tip, smoothstep(0, 1, h));
+                output.albedo = lerp(_BaseColor.rgb, tip, smoothstep(0, 1, h)) * lerp(_EdgeDim, 1, input.uv.x);
                 output.height = h;
                 output.fog = ComputeFogFactor(output.positionCS.z);
                 return output;

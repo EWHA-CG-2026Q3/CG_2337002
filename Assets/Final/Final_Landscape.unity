@@ -69930,8 +69930,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Final_GrassField
   seed: 11
-  bladeCount: 130000
-  areaSize: 19.6
+  bladeCount: 165000
+  areaSize: 28
+  edgeFade: 5.5
   minHeight: 0.06
   maxHeight: 0.14
   bladeWidth: 0.032
