@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Splines;
 
-// 시연용 카메라: C 키로 걷는 시점 ↔ Spline 투어 시점을 바꿈
+// 시연용 카메라: toggleKey로 걷는 시점 ↔ Spline 투어 시점을 바꿈, 투어가 여러 개면 마지막으로 켠 것만 카메라를 움직임
 // 높은 곳에서 전체를 보고 내려온 뒤, 사람이 걷듯이 Spline을 따라 일정한 걸음 속도로 이동함
 // 멈춤 지점(stops)에서는 속도를 줄여 서고 대상들을 차례로 바라봄, 걷는 중에는 앞길을 보다가 glances 구간에서 고개를 돌림
 public class Final_SplineTour : MonoBehaviour
@@ -14,6 +14,7 @@ public class Final_SplineTour : MonoBehaviour
         public int knot;
         public float seconds;
         public Transform[] targets;
+        public Behaviour[] labels;
     }
 
     [Serializable]
@@ -25,6 +26,7 @@ public class Final_SplineTour : MonoBehaviour
         [Range(0f, 1f)] public float weight;
     }
 
+    [SerializeField] Key toggleKey = Key.C;
     [SerializeField] SplineContainer path;
     [SerializeField] Camera tourCamera;
     [SerializeField] Camera walkCamera;
@@ -39,10 +41,13 @@ public class Final_SplineTour : MonoBehaviour
     [SerializeField] float stepLength = 0.7f;
     [SerializeField] float bobHeight = 0.02f;
     [SerializeField] float turnSpeed = 2.2f;
+    [SerializeField] float maxTurnSpeed = 0f;
     [SerializeField, Range(0f, 0.9f)] float stopHold = 0.2f;
     [SerializeField] Stop[] stops = new Stop[0];
     [SerializeField] Glance[] glances = new Glance[0];
     [SerializeField] bool playOnStart;
+
+    static Final_SplineTour active;
 
     bool touring;
     float[] knotDistance;
@@ -51,6 +56,7 @@ public class Final_SplineTour : MonoBehaviour
     float speed;
     float walked;
     int nextStop;
+    int shownStop = -2;
     bool waiting;
     float waitTime;
     float lastStopDistance;
@@ -62,11 +68,12 @@ public class Final_SplineTour : MonoBehaviour
 
     void Update()
     {
-        if (Keyboard.current != null && Keyboard.current.cKey.wasPressedThisFrame) SetTouring(!touring);
+        if (Keyboard.current != null && Keyboard.current[toggleKey].wasPressedThisFrame) SetTouring(!touring);
         if (!touring || path == null || tourCamera == null) return;
         if (knotDistance == null) Prepare();
 
         Advance(Time.deltaTime);
+        FocusLabels(FocusStop());
 
         // 걸음 흔들림: 한 걸음마다 위아래로 한 번, 두 걸음마다 좌우로 한 번
         Vector3 position = Position(s);
@@ -82,7 +89,9 @@ public class Final_SplineTour : MonoBehaviour
         Vector3 dir = LookDirection(position);
         if (dir.sqrMagnitude < 1e-6f) return;
         Quaternion want = Quaternion.LookRotation(dir, Vector3.up);
-        tourCamera.transform.rotation = Quaternion.Slerp(tourCamera.transform.rotation, want, 1f - Mathf.Exp(-turnSpeed * Time.deltaTime));
+        Quaternion next = Quaternion.Slerp(tourCamera.transform.rotation, want, 1f - Mathf.Exp(-turnSpeed * Time.deltaTime));
+        if (maxTurnSpeed > 0f) next = Quaternion.RotateTowards(tourCamera.transform.rotation, next, maxTurnSpeed * Time.deltaTime);
+        tourCamera.transform.rotation = next;
     }
 
     // 다음 멈춤 지점까지 남은 거리, 지난 멈춤 지점에서 떠난 거리로 속도를 줄이고 늘림
@@ -92,7 +101,7 @@ public class Final_SplineTour : MonoBehaviour
         {
             speed = 0f;
             waitTime += dt;
-            if (waitTime >= stops[nextStop].seconds && s < length)
+            if (waitTime >= stops[nextStop].seconds && nextStop < stops.Length - 1)
             {
                 waiting = false;
                 lastStopDistance = s;
@@ -178,6 +187,35 @@ public class Final_SplineTour : MonoBehaviour
         return ahead * Mathf.Max(0f, 1f - total) + sum;
     }
 
+    // 멈춤 지점마다 labels가 있으면 그 지점의 이름표만 켬, 앞 구간의 절반까지는 지난 지점의 이름표를 유지함
+    int FocusStop()
+    {
+        if (waiting || nextStop == 0 || nextStop >= stops.Length) return Mathf.Min(nextStop, stops.Length - 1);
+        float half = (KnotDistance(stops[nextStop].knot) + lastStopDistance) * 0.5f;
+        return s < half ? nextStop - 1 : nextStop;
+    }
+
+    void FocusLabels(int stop)
+    {
+        if (stops == null || stop == shownStop) return;
+        shownStop = stop;
+        foreach (Stop st in stops)
+            if (st.labels != null)
+                foreach (Behaviour b in st.labels)
+                    if (b != null) b.enabled = stop < 0;
+        if (stop >= 0 && stops[stop].labels != null)
+            foreach (Behaviour b in stops[stop].labels)
+                if (b != null) b.enabled = true;
+    }
+
+    void Release()
+    {
+        touring = false;
+        FocusLabels(-1);
+    }
+
+    void OnDisable() => FocusLabels(-1);
+
     static bool HasTargets(Stop stop) => stop.targets != null && stop.targets.Length > 0 && stop.targets[0] != null;
 
     float KnotDistance(int knot) => knotDistance[Mathf.Clamp(knot, 0, knotDistance.Length - 1)];
@@ -210,7 +248,11 @@ public class Final_SplineTour : MonoBehaviour
 
     void SetTouring(bool on)
     {
+        if (on && active != null && active != this) active.Release();
+        if (on) active = this;
+        else if (active == this) active = null;
         touring = on;
+        if (!on) FocusLabels(-1);
         if (tourCamera != null) tourCamera.enabled = on;
         if (walkCamera != null) walkCamera.enabled = !on;
         if (walker != null) walker.enabled = !on;
