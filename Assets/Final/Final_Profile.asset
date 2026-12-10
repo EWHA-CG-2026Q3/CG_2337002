@@ -18,7 +18,7 @@ MonoBehaviour:
     m_Value: 0
   intensity:
     m_OverrideState: 1
-    m_Value: 0.18
+    m_Value: 0.2
   response:
     m_OverrideState: 1
     m_Value: 0.8
@@ -46,7 +46,7 @@ MonoBehaviour:
     m_Value: {x: 0.5, y: 0.45}
   intensity:
     m_OverrideState: 1
-    m_Value: 0.24
+    m_Value: 0.26
   smoothness:
     m_OverrideState: 1
     m_Value: 0.45
@@ -90,7 +90,7 @@ MonoBehaviour:
     m_Value: {r: 0.24, g: 0.31, b: 0.55, a: 1}
   highlights:
     m_OverrideState: 1
-    m_Value: {r: 1, g: 0.7, b: 0.43, a: 1}
+    m_Value: {r: 1, g: 0.6, b: 0.3, a: 1}
   balance:
     m_OverrideState: 1
     m_Value: -15
@@ -179,10 +179,10 @@ MonoBehaviour:
     m_Value: 1
   threshold:
     m_OverrideState: 1
-    m_Value: 0.95
+    m_Value: 0.85
   intensity:
     m_OverrideState: 1
-    m_Value: 1.1
+    m_Value: 1.8
   scatter:
     m_OverrideState: 1
     m_Value: 0.72
